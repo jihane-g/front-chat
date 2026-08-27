@@ -1,0 +1,731 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+}
+/* ===================== TOKENS ===================== */
+:root {
+  --aga-atlantic: #0e3a4c;
+  --aga-atlantic-deep: #0a2c3a;
+  --aga-ink: #12222b;
+  --aga-sand: #f3e7d3;
+  --aga-white: #fbf8f2;
+  --aga-terracotta: #b85c38;
+  --aga-terracotta-deep: #8a3f24;
+  --aga-turquoise: #1f8a82;
+  --aga-turquoise-deep: #155952;
+  --aga-gold: #c9a227;
+  --aga-border: #eee3ce;
+  --aga-muted: #8a8073;
+  --aga-text-soft: #5b4c3a;
+  --aga-radius-lg: 14px;
+  --aga-radius-md: 10px;
+  --aga-radius-sm: 6px;
+  --aga-shadow: 0 1px 3px rgba(14, 58, 76, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+.aga-app {
+  font-family: "Inter", sans-serif;
+  background: var(--aga-white);
+  color: var(--aga-ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.aga-app ::-webkit-scrollbar { width: 8px; }
+.aga-app ::-webkit-scrollbar-thumb { background: #d9cbae; border-radius: 4px; }
+.aga-app input::placeholder { color: #8a8073; }
+
+/* ===================== HEADER ===================== */
+.aga-header {
+  background: var(--aga-atlantic);
+  color: var(--aga-sand);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--aga-turquoise);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.aga-brand { display: flex; align-items: center; gap: 14px; }
+.aga-brand--btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  font-family: inherit;
+  border-radius: 8px;
+}
+.aga-brand--btn:hover { opacity: 0.88; }
+.aga-brand--btn:focus-visible { outline: 2px solid var(--aga-turquoise); outline-offset: 3px; }
+
+.aga-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--aga-turquoise);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--aga-atlantic-deep);
+  flex-shrink: 0;
+}
+
+.aga-brand-title {
+  font-family: "Fraunces", serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.aga-brand-sub {
+  font-size: 12px;
+  opacity: 0.65;
+  font-family: "IBM Plex Mono", monospace;
+  letter-spacing: 0.5px;
+}
+
+.aga-header-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+.aga-pillgroup {
+  display: flex;
+  gap: 4px;
+  background: rgba(243, 231, 211, 0.08);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.aga-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--aga-sand);
+  transition: background 0.15s, color 0.15s;
+  font-family: inherit;
+}
+.aga-pill--active { background: var(--aga-turquoise); color: var(--aga-atlantic-deep); }
+.aga-pill--lang { font-size: 12px; padding: 5px 10px; }
+
+.aga-clock {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.9;
+}
+
+/* ===================== BODY LAYOUT ===================== */
+.aga-body {
+  flex: 1;
+  display: flex;
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.aga-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 24px 0;
+}
+
+/* ===================== HERO (ciel réel + nuages + avion animés) ===================== */
+.aga-hero {
+  position: relative;
+  height: 150px;
+  border-radius: var(--aga-radius-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 18px rgba(14, 58, 76, 0.18);
+}
+
+.aga-hero svg { width: 100%; height: 100%; display: block; }
+
+/* Le fond de ciel change de couleur (nuit -> aube -> jour -> crépuscule) : transition douce
+   plutôt qu'un changement brusque à chaque recalcul (toutes les 20s). */
+.aga-sky-rect { transition: fill 3s linear; }
+
+.aga-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(14, 58, 76, 0) 35%, rgba(14, 58, 76, 0.6) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px 18px;
+  pointer-events: none;
+}
+
+.aga-hero-title { font-family: "Fraunces", serif; font-size: 19px; font-weight: 600; color: var(--aga-white); }
+.aga-hero-sub { font-size: 12.5px; color: var(--aga-sand); opacity: 0.92; }
+.aga-hero-suntimes {
+  font-size: 10.5px;
+  font-family: "IBM Plex Mono", monospace;
+  color: var(--aga-sand);
+  opacity: 0.7;
+  margin-top: 3px;
+  letter-spacing: 0.3px;
+}
+
+/* --- Étoiles : visibles la nuit (opacité pilotée par le thème solaire), léger scintillement --- */
+.aga-stars { transition: opacity 3s linear; }
+.aga-star { animation: starTwinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* --- Soleil / lune : suivent leur trajectoire réelle, transition fluide entre deux recalculs --- */
+.aga-celestial { transition: transform 20s linear, cx 20s linear, cy 20s linear, opacity 3s linear; }
+
+/* --- Nuages : dérive douce en boucle, effet parallaxe ; couleur pilotée par le thème solaire --- */
+.aga-cloud-back { animation: cloudDriftSlow 22s ease-in-out infinite; transform-box: fill-box; transform-origin: center; transition: opacity 3s linear; }
+.aga-cloud-back ellipse, .aga-cloud-mid ellipse, .aga-cloud-front ellipse, .aga-cloud-front2 ellipse {
+  transition: fill 3s linear;
+}
+.aga-cloud-mid { animation: cloudDriftMed 16s ease-in-out infinite; transform-box: fill-box; transform-origin: center; transition: opacity 3s linear; }
+.aga-cloud-front { animation: cloudDriftFast 12s ease-in-out infinite; transform-box: fill-box; transform-origin: center; transition: opacity 3s linear; }
+.aga-cloud-front2 { animation: cloudDriftFast 14s ease-in-out infinite reverse; transform-box: fill-box; transform-origin: center; transition: opacity 3s linear; }
+
+@keyframes cloudDriftSlow {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(14px); }
+}
+@keyframes cloudDriftMed {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-20px); }
+}
+@keyframes cloudDriftFast {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(26px); }
+}
+
+/* --- Avion : traversée en boucle avec léger tangage --- */
+.aga-plane {
+  animation: planeFly 16s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes planeFly {
+  0%   { transform: translate(-40px, 30px) rotate(-14deg); opacity: 0; }
+  8%   { opacity: 1; }
+  50%  { transform: translate(280px, -8px) rotate(-17deg); opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translate(600px, -46px) rotate(-14deg); opacity: 0; }
+}
+
+.aga-plane-trail {
+  stroke-dasharray: 3 9;
+  animation: trailDash 3s linear infinite;
+}
+@keyframes trailDash {
+  to { stroke-dashoffset: -120; }
+}
+
+/* prefers-reduced-motion : on garde le ciel en temps réel (c'est une donnée, pas une animation
+   de confort) mais on coupe les mouvements continus superflus */
+@media (prefers-reduced-motion: reduce) {
+  .aga-cloud-back, .aga-cloud-mid, .aga-cloud-front, .aga-cloud-front2,
+  .aga-plane, .aga-plane-trail, .aga-star {
+    animation: none;
+  }
+  .aga-celestial { transition: opacity 3s linear; }
+}
+
+/* ===================== ÉCRAN D'ACCUEIL (LANDING) ===================== */
+.aga-landing {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: landingEnter 0.6s ease both;
+}
+.aga-landing--leaving { animation: landingLeave 0.4s ease both; }
+
+.aga-landing-sky { position: absolute; inset: 0; }
+.aga-sky-svg { width: 100%; height: 100%; display: block; }
+
+.aga-landing-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 20, 36, 0.15) 0%, rgba(10, 20, 36, 0.55) 100%);
+  pointer-events: none;
+}
+
+.aga-landing-content {
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
+  padding: 32px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.aga-landing-eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aga-sand);
+  opacity: 0.8;
+  margin-bottom: 14px;
+  animation: landingRise 0.6s ease both;
+  animation-delay: 0.05s;
+}
+
+.aga-landing-title {
+  font-family: "Fraunces", serif;
+  font-weight: 600;
+  font-size: clamp(30px, 5vw, 44px);
+  color: var(--aga-white);
+  margin: 0 0 10px;
+  animation: landingRise 0.6s ease both;
+  animation-delay: 0.12s;
+}
+
+.aga-landing-sub {
+  font-size: 14.5px;
+  color: var(--aga-sand);
+  opacity: 0.92;
+  max-width: 440px;
+  margin: 0 0 30px;
+  line-height: 1.55;
+  animation: landingRise 0.6s ease both;
+  animation-delay: 0.2s;
+}
+
+.aga-landing-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  animation: landingRise 0.6s ease both;
+  animation-delay: 0.3s;
+}
+
+.aga-landing-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 240px;
+  padding: 18px 20px 20px;
+  border-radius: var(--aga-radius-lg);
+  border: 1px solid rgba(251, 248, 242, 0.28);
+  background: rgba(18, 34, 43, 0.45);
+  backdrop-filter: blur(6px);
+  color: var(--aga-white);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.aga-landing-btn:hover {
+  transform: translateY(-3px);
+  background: rgba(31, 138, 130, 0.35);
+  border-color: var(--aga-turquoise);
+}
+.aga-landing-btn:focus-visible { outline: 2px solid var(--aga-turquoise); outline-offset: 3px; }
+.aga-landing-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+.aga-landing-btn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--aga-turquoise);
+  color: var(--aga-atlantic-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+.aga-landing-btn-label { font-family: "Fraunces", serif; font-size: 17px; font-weight: 600; }
+.aga-landing-btn-sub { font-size: 11.5px; opacity: 0.82; line-height: 1.45; }
+.aga-landing-btn-arrow { position: absolute; top: 18px; right: 16px; opacity: 0.6; }
+
+@keyframes landingRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes landingEnter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes landingLeave {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.98); }
+}
+
+/* Transition d'entrée pour le dashboard / l'assistant, rejouée à chaque navigation
+   grâce au remount (key={view}) côté React. */
+.aga-page-enter { animation: pageEnter 0.42s ease both; }
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aga-landing, .aga-landing--leaving, .aga-landing-eyebrow, .aga-landing-title,
+  .aga-landing-sub, .aga-landing-actions, .aga-page-enter {
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .aga-landing-btn { width: 100%; max-width: 320px; }
+}
+
+/* ===================== CHAT ===================== */
+.aga-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 12px;
+  min-height: 280px;
+  max-height: calc(100vh - 430px);
+}
+
+.aga-msg { max-width: 78%; display: flex; flex-direction: column; animation: rise 0.35s ease both; }
+.aga-msg--user { align-self: flex-end; align-items: flex-end; }
+.aga-msg--assistant { align-self: flex-start; align-items: flex-start; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.aga-msg-label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-family: "IBM Plex Mono", monospace;
+  opacity: 0.5;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.aga-bubble {
+  padding: 12px 16px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.aga-bubble--user {
+  background: var(--aga-atlantic);
+  color: var(--aga-sand);
+  border-radius: 14px 14px 3px 14px;
+}
+.aga-bubble--assistant {
+  background: #fff;
+  color: var(--aga-ink);
+  border-radius: 14px 14px 14px 3px;
+  box-shadow: var(--aga-shadow);
+  border: 1px solid var(--aga-border);
+}
+
+.aga-typing {
+  align-self: flex-start;
+  display: flex;
+  gap: 4px;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 14px 14px 14px 3px;
+  border: 1px solid var(--aga-border);
+  width: fit-content;
+}
+.aga-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--aga-turquoise); animation: pulse 1.4s infinite ease-in-out; }
+.aga-dot:nth-child(2) { animation-delay: 0.2s; }
+.aga-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* ===================== QUICK ACTIONS ===================== */
+.aga-quick-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 0; }
+.aga-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 20px;
+  border: 1px solid #d9cbae;
+  background: transparent;
+  color: var(--aga-text-soft);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.aga-chip:hover { background: var(--aga-turquoise); color: var(--aga-white); border-color: var(--aga-turquoise); }
+
+/* ===================== INPUT ===================== */
+.aga-input-row { display: flex; gap: 8px; padding: 10px 0 22px; border-top: 1px solid var(--aga-border); }
+.aga-input {
+  flex: 1;
+  border: 1px solid #d9cbae;
+  border-radius: var(--aga-radius-md);
+  padding: 12px 14px;
+  font-size: 14px;
+  outline: none;
+  background: #fff;
+  color: var(--aga-ink);
+  font-family: inherit;
+}
+.aga-input:focus { border-color: var(--aga-turquoise); }
+.aga-send {
+  background: var(--aga-atlantic);
+  color: var(--aga-sand);
+  border: none;
+  border-radius: var(--aga-radius-md);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.aga-send:hover { background: #17332e; }
+
+/* ===================== SIDEBAR (tableau des départs) ===================== */
+.aga-sidebar {
+  width: 340px;
+  flex-shrink: 0;
+  background: var(--aga-atlantic);
+  color: var(--aga-sand);
+  margin: 24px 24px 24px 0;
+  border-radius: var(--aga-radius-lg);
+  padding: 18px 16px;
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.aga-sidebar-head { display: flex; align-items: center; justify-content: space-between; }
+.aga-sidebar-title { font-family: "Fraunces", serif; font-size: 16px; font-weight: 600; }
+.aga-live-badge { display: flex; align-items: center; gap: 5px; font-size: 10px; font-family: "IBM Plex Mono", monospace; }
+.aga-live-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.aga-live-dot--live { background: var(--aga-turquoise); animation: pulse 1.4s infinite ease-in-out; }
+.aga-live-dot--mock { background: var(--aga-gold); }
+
+.aga-board { font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+.aga-board-head {
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr 0.8fr 0.9fr;
+  padding: 0 4px 8px;
+  font-size: 10px;
+  opacity: 0.55;
+  letter-spacing: 0.5px;
+}
+.aga-board-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1.3fr 0.8fr 0.9fr;
+  padding: 9px 4px;
+  align-items: center;
+  border-bottom: 1px solid rgba(243, 231, 211, 0.12);
+}
+.aga-statut-flip { display: inline-block; animation: flipIn 0.4s ease; }
+@keyframes flipIn {
+  0% { transform: rotateX(90deg); opacity: 0; }
+  60% { transform: rotateX(-10deg); opacity: 1; }
+  100% { transform: rotateX(0deg); opacity: 1; }
+}
+
+.aga-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(243, 231, 211, 0.06);
+  border: 1px solid rgba(243, 231, 211, 0.1);
+  border-radius: var(--aga-radius-md);
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--aga-sand);
+  text-align: left;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+.aga-sidebar-link:hover { background: rgba(243, 231, 211, 0.12); }
+.aga-sidebar-link-label { font-size: 12.5px; font-weight: 500; }
+.aga-sidebar-link-sub { font-size: 10.5px; opacity: 0.55; }
+
+/* ===================== DASHBOARD ===================== */
+.aga-dashboard { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+.aga-dashboard-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.aga-dashboard-title { font-family: "Fraunces", serif; font-size: 21px; font-weight: 600; color: var(--aga-ink); }
+.aga-data-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-family: "IBM Plex Mono", monospace;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+.aga-data-badge--live { background: rgba(31, 138, 130, 0.12); color: var(--aga-turquoise-deep); }
+.aga-data-badge--mock { background: rgba(201, 162, 39, 0.15); color: #8a6d14; }
+
+.aga-kpi-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+.aga-kpi-card {
+  background: #fff;
+  border: 1px solid var(--aga-border);
+  border-radius: var(--aga-radius-lg);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 180px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.aga-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(14, 58, 76, 0.1); }
+.aga-kpi-top { display: flex; align-items: center; justify-content: space-between; }
+.aga-kpi-label { font-size: 11.5px; letter-spacing: 0.4px; color: var(--aga-text-soft); font-family: "IBM Plex Mono", monospace; }
+.aga-kpi-value { font-family: "Fraunces", serif; font-size: 28px; font-weight: 600; color: var(--aga-ink); line-height: 1; }
+.aga-kpi-sub { font-size: 11.5px; color: var(--aga-muted); }
+
+.aga-panels { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.aga-panel { background: #fff; border: 1px solid var(--aga-border); border-radius: var(--aga-radius-lg); padding: 18px; }
+.aga-panel--gates { flex: 1 1 460px; }
+.aga-panel--incidents { flex: 1 1 280px; display: flex; flex-direction: column; gap: 12px; }
+.aga-panel--table { background: #fff; border: 1px solid var(--aga-border); border-radius: var(--aga-radius-lg); padding: 18px; }
+
+/* ===================== PANNEAU AVIONIO (widget externe décoratif) ===================== */
+.aga-panel--avionio { margin-top: 20px; }
+.aga-badge-externe {
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(31, 138, 130, 0.14);
+  color: var(--aga-turquoise-deep);
+  font-family: "IBM Plex Mono", monospace;
+  letter-spacing: 0.08em;
+}
+.aga-avionio-frame-wrap {
+  max-height: 460px;
+  overflow-y: auto;
+  border-radius: var(--aga-radius-md);
+  border: 1px solid var(--aga-border);
+}
+.aga-avionio-iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.aga-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+.aga-panel-head-left { display: flex; align-items: center; gap: 8px; }
+.aga-panel-title { font-family: "Fraunces", serif; font-size: 16px; font-weight: 600; }
+.aga-legend { display: flex; gap: 10px; flex-wrap: wrap; }
+.aga-legend-item { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--aga-text-soft); }
+.aga-legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+.aga-gates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+.aga-gate {
+  border-radius: 8px;
+  padding: 10px 6px;
+  text-align: center;
+  border: 1px solid transparent;
+  animation: rise 0.3s ease both;
+  transition: transform 0.15s ease;
+}
+.aga-gate:hover { transform: translateY(-2px) scale(1.03); }
+.aga-gate-id { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 13px; }
+.aga-gate-sub { font-size: 9.5px; opacity: 0.85; margin-top: 2px; }
+
+.aga-incident { border-radius: 10px; padding: 10px 12px; animation: rise 0.3s ease both; }
+.aga-incident-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.aga-incident-title { font-size: 12.5px; font-weight: 500; }
+.aga-incident-time { margin-left: auto; font-size: 10px; font-family: "IBM Plex Mono", monospace; opacity: 0.7; }
+.aga-incident-detail { font-size: 11.5px; opacity: 0.85; line-height: 1.5; }
+.aga-incident-empty { font-size: 12.5px; color: var(--aga-muted); }
+
+.aga-table-wrap { overflow-x: auto; }
+.aga-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: "IBM Plex Mono", monospace; }
+.aga-table thead tr { text-align: left; color: var(--aga-muted); font-size: 10.5px; }
+.aga-table th { padding: 0 10px 8px 0; font-weight: 500; }
+.aga-table td { padding: 9px 10px 9px 0; }
+.aga-table tbody tr { border-top: 1px solid var(--aga-sand); animation: rise 0.3s ease both; }
+.aga-table td:first-child { font-weight: 600; color: var(--aga-ink); }
+.aga-table td:nth-child(2), .aga-table td:nth-child(3), .aga-table td:nth-child(4), .aga-table td:nth-child(5) { color: var(--aga-text-soft); }
+
+.aga-occ-bar { display: flex; align-items: center; gap: 8px; }
+.aga-occ-track { width: 60px; height: 5px; background: var(--aga-sand); border-radius: 3px; overflow: hidden; }
+.aga-occ-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.aga-occ-pct { color: var(--aga-text-soft); font-size: 11px; }
+
+/* ===================== SKELETONS (chargement) ===================== */
+.aga-skeleton {
+  background: linear-gradient(90deg, var(--aga-sand) 25%, #ece0c6 37%, var(--aga-sand) 63%);
+  background-size: 400% 100%;
+  animation: skeletonShine 1.4s ease infinite;
+  border-radius: 8px;
+}
+@keyframes skeletonShine {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+.aga-skeleton-kpi { height: 96px; flex: 1; min-width: 180px; border-radius: var(--aga-radius-lg); }
+.aga-skeleton-gate { height: 52px; }
+.aga-skeleton-row { height: 34px; margin-bottom: 8px; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 860px) {
+  .aga-sidebar { display: none; }
+  .aga-body { flex-direction: column; }
+}
+
+/* ===================== AVIONIO SIDEBAR ===================== */
+
+.aga-sidebar-avionio {
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  border-radius: var(--aga-radius-md);
+  background: #ffffff;
+}
+
+.aga-sidebar-avionio-iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
